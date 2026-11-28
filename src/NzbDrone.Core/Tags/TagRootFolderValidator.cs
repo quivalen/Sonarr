@@ -1,8 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FluentValidation.Results;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.RootFolders;
 
 namespace NzbDrone.Core.Tags
@@ -55,9 +55,19 @@ namespace NzbDrone.Core.Tags
                 return false;
             }
 
-            var fullPath = Path.GetFullPath(path);
-            var fullRoot = Path.GetFullPath(root);
-            return isRootFolder ? fullRoot.PathEquals(fullPath) : fullRoot.IsParentPath(fullPath);
+            try
+            {
+                var relative = Path.GetRelativePath(root, path);
+                return isRootFolder
+                    ? relative == "."
+                    : relative != "." && relative != ".."
+                      && !Path.IsPathRooted(relative)
+                      && !relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
+            }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                return false;
+            }
         }
     }
 }

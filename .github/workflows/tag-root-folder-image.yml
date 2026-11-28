@@ -9,6 +9,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: tag-root-folder-image
+  cancel-in-progress: true
+
 jobs:
   image:
     if: github.event.repository.fork && github.ref == 'refs/heads/feature/tag-root-folder'

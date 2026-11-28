@@ -33,9 +33,11 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [TestCase(@"C:\media\virtual", true, true)]
         [TestCase(@"C:\media\virtual\Title", true, false)]
         [TestCase(@"C:\media\virtual\Title", false, true)]
+        [TestCase(@"C:\media\virtual\Group\Title", false, true)]
         [TestCase(@"C:\media\virtual", false, false)]
         [TestCase(@"C:\media\virtual-other\Title", false, false)]
         [TestCase(@"C:\media\virtual\..\local\Title", false, false)]
+        [TestCase("C:\\media\\virtual\u200b\\Title", false, false)]
         public void should_check_the_selected_root_or_title_location(string path, bool isRootFolder, bool allowed)
         {
             var failure = Subject.FindFailure(new HashSet<int> { 1 }, path.AsOsAgnostic(), isRootFolder);
