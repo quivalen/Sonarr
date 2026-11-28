@@ -11,6 +11,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.ThingiProvider.Events;
 using NzbDrone.Core.Tv;
 
@@ -28,6 +29,7 @@ namespace NzbDrone.Core.ImportLists
         private readonly IAddSeriesService _addSeriesService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
+        private readonly TagRootFolderValidator _tagRootFolderValidator;
         private readonly Logger _logger;
 
         public ImportListSyncService(IImportListFactory importListFactory,
@@ -40,6 +42,7 @@ namespace NzbDrone.Core.ImportLists
                               IAddSeriesService addSeriesService,
                               IConfigService configService,
                               ITaskManager taskManager,
+                              TagRootFolderValidator tagRootFolderValidator,
                               Logger logger)
         {
             _importListFactory = importListFactory;
@@ -52,6 +55,7 @@ namespace NzbDrone.Core.ImportLists
             _addSeriesService = addSeriesService;
             _configService = configService;
             _taskManager = taskManager;
+            _tagRootFolderValidator = tagRootFolderValidator;
             _logger = logger;
         }
 
@@ -323,6 +327,13 @@ namespace NzbDrone.Core.ImportLists
                             seriesToUpdate.Add(series);
                             break;
                         case ListSyncLevelType.KeepAndTag when !series.Tags.Contains(_configService.ListSyncTag):
+                            var failure = _tagRootFolderValidator.FindFailure(new HashSet<int> { _configService.ListSyncTag }, series.Path);
+                            if (failure != null)
+                            {
+                                _logger.Debug("Skipping list clean-up tag for {0}: {1}", series, failure.ErrorMessage);
+                                break;
+                            }
+
                             _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but tagging it", series);
                             series.Tags.Add(_configService.ListSyncTag);
                             seriesToUpdate.Add(series);

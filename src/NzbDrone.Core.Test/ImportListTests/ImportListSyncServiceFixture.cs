@@ -10,8 +10,11 @@ using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.ImportLists.ImportListItems;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ImportListTests
 {
@@ -413,19 +416,27 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == 1 && s.All(m => !m.Monitored)), true), Times.Once());
         }
 
-        [Test]
-        public void should_tag_series_on_clean_library_if_config_value_keepAndTag()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void should_only_apply_keep_and_tag_if_the_root_folder_matches(bool requiresOtherRoot)
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndTag, 1);
+            _existingSeries.ForEach(series => series.Path = @"C:\media\local\Title".AsOsAgnostic());
+            Mocker.GetMock<ITagRepository>()
+                .Setup(repository => repository.GetTags(It.IsAny<HashSet<int>>()))
+                .Returns(new List<Tag> { new Tag { Id = 1, Label = "virtual", RequiredRootFolderId = requiresOtherRoot ? 2 : (int?)null } });
+            Mocker.GetMock<IRootFolderRepository>()
+                .Setup(repository => repository.All())
+                .Returns(new[] { new RootFolder { Id = 2, Path = @"C:\media\virtual".AsOsAgnostic() } });
 
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.GetAllSeries(), Times.Once());
 
-            VerifyDidAddTag(_existingSeries.Count, 1);
+            VerifyDidAddTag(requiresOtherRoot ? 0 : _existingSeries.Count, 1);
         }
 
         [Test]

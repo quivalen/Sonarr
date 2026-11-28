@@ -6,7 +6,7 @@ COPY tsconfig.json ./
 COPY frontend/ frontend/
 RUN yarn build --env production
 
-FROM mcr.microsoft.com/dotnet/sdk:6.0.405@sha256:6e5af070e36c6cbd750952a54baca7b2224b9082ca282fad444a8c1a8a076c8d AS backend
+FROM mcr.microsoft.com/dotnet/sdk:6.0-bookworm-slim@sha256:43b7b0469f4565201bc18bae6a8bb49a0336181c7dee7d7747b86ffe0fa63986 AS backend
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 WORKDIR /source
 RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-0 \
@@ -16,7 +16,7 @@ COPY Logo/ Logo/
 COPY src/ src/
 RUN dotnet test src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj \
       -p:SolutionDir=/source/src/ -p:RuntimeIdentifiers=linux-x64 \
-      --filter 'FullyQualifiedName~RootFolderTests|FullyQualifiedName~AutoTagging|FullyQualifiedName~CleanupUnusedTagsFixture'
+      --filter 'FullyQualifiedName~RootFolderTests|FullyQualifiedName~AutoTagging|FullyQualifiedName~CleanupUnusedTagsFixture|FullyQualifiedName~ImportListSyncServiceFixture'
 RUN dotnet publish src/NzbDrone.Console/Sonarr.Console.csproj \
       -c Release -f net6.0 -r linux-musl-x64 --self-contained true -o /publish \
       -p:SolutionDir=/source/src/ -p:RuntimeIdentifiers=linux-musl-x64 \
@@ -25,6 +25,11 @@ RUN dotnet publish src/NzbDrone.Console/Sonarr.Console.csproj \
 
 # Keep LinuxServer's container entry point, PUID/PGID handling, and OS dependencies.
 FROM linuxserver/sonarr@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c
-RUN rm -rf /app/sonarr/bin
+RUN rm -rf /app/sonarr/bin \
+    && printf '%s\n' 'UpdateMethod=docker' 'Branch=main' \
+       'PackageVersion=4.0.20.3014-tag-root-folder' \
+       'PackageAuthor=[quivalen/Sonarr](https://github.com/quivalen/Sonarr)' \
+       > /app/sonarr/package_info
 COPY --from=backend /publish/ /app/sonarr/bin/
 COPY --from=frontend /source/_output/UI/ /app/sonarr/bin/UI/
+COPY LICENSE.md /app/sonarr/bin/
