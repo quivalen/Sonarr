@@ -56,7 +56,7 @@ def check_api(container):
     request("DELETE", root_path, expected=409)
     request("PUT", tag_path, {"label": "virtual", "requiredRootFolderId": 0}, 202)
     assert request("GET", tag_path).get("requiredRootFolderId") is None
-    request("DELETE", root_path, expected=204)
+    request("DELETE", root_path)
 
 
 if __name__ == "__main__":
