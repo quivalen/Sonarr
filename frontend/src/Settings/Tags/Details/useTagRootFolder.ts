@@ -41,6 +41,7 @@ function useTagRootFolder(tagId: number) {
     createAjaxRequest({
       url: `/tag/${tagId}`,
       method: 'PUT',
+      dataType: 'json',
       data: JSON.stringify({ ...tag, requiredRootFolderId: value }),
     })
       .request.done(() => dispatch(fetchTags()))
