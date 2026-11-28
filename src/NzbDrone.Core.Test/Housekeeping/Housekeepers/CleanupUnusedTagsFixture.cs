@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
                 .CreateListOfSize(2)
                 .All()
                 .With(x => x.Id = 0)
+                .With(x => x.RequiredRootFolderId = null)
                 .BuildList();
 
             Db.InsertMany(tags);
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
                 .CreateListOfSize(2)
                 .All()
                 .With(x => x.Id = 0)
+                .With(x => x.RequiredRootFolderId = null)
                 .BuildList();
             Db.InsertMany(tags);
 
@@ -66,6 +68,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
                 .CreateListOfSize(2)
                 .All()
                 .With(x => x.Id = 0)
+                .With(x => x.RequiredRootFolderId = null)
                 .BuildList();
             Db.InsertMany(tags);
 
