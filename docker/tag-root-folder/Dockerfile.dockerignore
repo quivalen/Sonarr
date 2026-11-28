@@ -1,0 +1,10 @@
+.git
+.github
+.nuget
+node_modules
+_artifacts
+_output
+_temp
+_tests
+**/bin
+**/obj
