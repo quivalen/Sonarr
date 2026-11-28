@@ -13,7 +13,9 @@ function createMapStateToProps() {
     (state) => state.addSeries,
     createDimensionsSelector(),
     createSystemStatusSelector(),
-    (addSeriesState, dimensions, systemStatus) => {
+    (state) => state.tags.items,
+    (state) => state.rootFolders.items,
+    (addSeriesState, dimensions, systemStatus, tags, rootFolders) => {
       const {
         isAdding,
         addError,
@@ -26,6 +28,14 @@ function createMapStateToProps() {
         validationWarnings
       } = selectSettings(defaults, {}, addError);
 
+      const requiredRootIds = new Set(
+        tags
+          .filter((tag) => tag.requiredRootFolderId && settings.tags.value.includes(tag.id))
+          .map((tag) => tag.requiredRootFolderId)
+      );
+      const requiredRoot = requiredRootIds.size === 1 &&
+        rootFolders.find((root) => requiredRootIds.has(root.id));
+
       return {
         isAdding,
         addError,
@@ -33,7 +43,10 @@ function createMapStateToProps() {
         validationErrors,
         validationWarnings,
         isWindows: systemStatus.isWindows,
-        ...settings
+        ...settings,
+        rootFolderPath: requiredRoot
+          ? { ...settings.rootFolderPath, value: requiredRoot.path, isDisabled: true }
+          : settings.rootFolderPath
       };
     }
   );

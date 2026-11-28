@@ -6,6 +6,7 @@ import AppSectionState, {
 
 export interface Tag extends ModelBase {
   label: string;
+  requiredRootFolderId?: number | null;
 }
 
 export interface TagDetail extends ModelBase {

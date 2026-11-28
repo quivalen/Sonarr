@@ -36,11 +36,11 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                mapper.Execute($"DELETE FROM \"Tags\" WHERE NOT \"Id\" = ANY (\'{{{usedTagsList}}}\'::int[])");
+                mapper.Execute($"DELETE FROM \"Tags\" WHERE \"RequiredRootFolderId\" IS NULL AND NOT \"Id\" = ANY (\'{{{usedTagsList}}}\'::int[])");
             }
             else
             {
-                mapper.Execute($"DELETE FROM \"Tags\" WHERE NOT \"Id\" IN ({usedTagsList})");
+                mapper.Execute($"DELETE FROM \"Tags\" WHERE \"RequiredRootFolderId\" IS NULL AND NOT \"Id\" IN ({usedTagsList})");
             }
         }
 

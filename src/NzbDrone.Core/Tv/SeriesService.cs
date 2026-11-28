@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.Tv
         private readonly IEpisodeService _episodeService;
         private readonly IBuildSeriesPaths _seriesPathBuilder;
         private readonly IAutoTaggingService _autoTaggingService;
+        private readonly TagRootFolderValidator _tagRootFolderValidator;
         private readonly Logger _logger;
 
         public SeriesService(ISeriesRepository seriesRepository,
@@ -49,13 +51,15 @@ namespace NzbDrone.Core.Tv
                              IEpisodeService episodeService,
                              IBuildSeriesPaths seriesPathBuilder,
                              IAutoTaggingService autoTaggingService,
-                             Logger logger)
+                             Logger logger,
+                             TagRootFolderValidator tagRootFolderValidator)
         {
             _seriesRepository = seriesRepository;
             _eventAggregator = eventAggregator;
             _episodeService = episodeService;
             _seriesPathBuilder = seriesPathBuilder;
             _autoTaggingService = autoTaggingService;
+            _tagRootFolderValidator = tagRootFolderValidator;
             _logger = logger;
         }
 
@@ -285,7 +289,7 @@ namespace NzbDrone.Core.Tv
 
             foreach (var tag in changes.TagsToAdd)
             {
-                if (!series.Tags.Contains(tag))
+                if (!series.Tags.Contains(tag) && _tagRootFolderValidator.FindFailure(new HashSet<int> { tag }, series.Path) == null)
                 {
                     series.Tags.Add(tag);
                     tagsAdded.Add(tag);

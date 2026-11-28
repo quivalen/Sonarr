@@ -53,6 +53,7 @@ class Tag extends Component {
 
   render() {
     const {
+      id,
       label,
       delayProfileIds,
       importListIds,
@@ -150,6 +151,7 @@ class Tag extends Component {
         }
 
         <TagDetailsModal
+          tagId={id}
           label={label}
           isTagUsed={isTagUsed}
           seriesIds={seriesIds}

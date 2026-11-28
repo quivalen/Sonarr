@@ -13,6 +13,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Commands;
 using NzbDrone.Core.Tv.Events;
@@ -61,7 +62,8 @@ namespace Sonarr.Api.V3.Series
                             SystemFolderValidator systemFolderValidator,
                             QualityProfileExistsValidator qualityProfileExistsValidator,
                             RootFolderExistsValidator rootFolderExistsValidator,
-                            SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator)
+                            SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator,
+                            TagRootFolderValidator tagRootFolderValidator)
             : base(signalRBroadcaster)
         {
             _seriesService = seriesService;
@@ -96,6 +98,16 @@ namespace Sonarr.Api.V3.Series
             PutValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
                 .NotEmpty()
                 .IsValidPath();
+
+            PutValidator.RuleFor(s => s).Custom((series, context) =>
+            {
+                var failure = tagRootFolderValidator.FindFailure(series.Tags, series.Path);
+                if (failure != null)
+                {
+                    failure.PropertyName = nameof(SeriesResource.Path);
+                    context.AddFailure(failure);
+                }
+            });
 
             SharedValidator.RuleFor(s => s.QualityProfileId).Cascade(CascadeMode.Stop)
                 .ValidId()

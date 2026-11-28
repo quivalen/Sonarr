@@ -29,6 +29,16 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
+        public void should_keep_tags_with_a_required_root_folder()
+        {
+            Db.Insert(new Tag { Label = "virtual", RequiredRootFolderId = 1 });
+
+            Subject.Clean();
+
+            AllStoredModels.Should().ContainSingle().Which.Label.Should().Be("virtual");
+        }
+
+        [Test]
         public void should_not_delete_used_tags()
         {
             var tags = Builder<Tag>

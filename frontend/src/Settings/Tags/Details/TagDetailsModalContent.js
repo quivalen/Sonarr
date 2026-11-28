@@ -10,10 +10,12 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import TagDetailsDelayProfile from './TagDetailsDelayProfile';
+import TagRootFolder from './TagRootFolder';
 import styles from './TagDetailsModalContent.css';
 
 function TagDetailsModalContent(props) {
   const {
+    tagId,
     label,
     isTagUsed,
     series,
@@ -35,6 +37,8 @@ function TagDetailsModalContent(props) {
       </ModalHeader>
 
       <ModalBody>
+        <TagRootFolder tagId={tagId} />
+
         {
           !isTagUsed &&
             <div>
@@ -240,6 +244,7 @@ function TagDetailsModalContent(props) {
 }
 
 TagDetailsModalContent.propTypes = {
+  tagId: PropTypes.number.isRequired,
   label: PropTypes.string.isRequired,
   isTagUsed: PropTypes.bool.isRequired,
   series: PropTypes.arrayOf(PropTypes.object).isRequired,

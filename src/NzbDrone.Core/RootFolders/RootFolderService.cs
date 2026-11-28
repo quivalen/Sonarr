@@ -8,7 +8,9 @@ using NzbDrone.Common;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.RootFolders
@@ -26,6 +28,7 @@ namespace NzbDrone.Core.RootFolders
     public class RootFolderService : IRootFolderService
     {
         private readonly IRootFolderRepository _rootFolderRepository;
+        private readonly ITagRepository _tagRepository;
         private readonly IDiskProvider _diskProvider;
         private readonly ISeriesRepository _seriesRepository;
         private readonly INamingConfigService _namingConfigService;
@@ -51,9 +54,11 @@ namespace NzbDrone.Core.RootFolders
                                  ISeriesRepository seriesRepository,
                                  INamingConfigService namingConfigService,
                                  ICacheManager cacheManager,
-                                 Logger logger)
+                                 Logger logger,
+                                 ITagRepository tagRepository)
         {
             _rootFolderRepository = rootFolderRepository;
+            _tagRepository = tagRepository;
             _diskProvider = diskProvider;
             _seriesRepository = seriesRepository;
             _namingConfigService = namingConfigService;
@@ -130,6 +135,11 @@ namespace NzbDrone.Core.RootFolders
 
         public void Remove(int id)
         {
+            if (_tagRepository.All().Any(tag => tag.RequiredRootFolderId == id))
+            {
+                throw new ModelConflictException(typeof(RootFolder), id, "is required by a tag. Clear the rule before deleting the root folder.");
+            }
+
             _rootFolderRepository.Delete(id);
             _cache.Clear();
         }
