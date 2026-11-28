@@ -17,22 +17,19 @@ COPY src/ src/
 RUN dotnet test src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj \
       -p:SolutionDir=/source/src/ -p:RuntimeIdentifiers=linux-x64 \
       --filter 'FullyQualifiedName~RootFolderTests|FullyQualifiedName~AutoTagging|FullyQualifiedName~CleanupUnusedTagsFixture|FullyQualifiedName~ImportListSyncServiceFixture'
-# The console loads the Posix assembly dynamically, outside its project references.
-RUN set -e; for project in Mono Console; do \
-      dotnet publish "src/NzbDrone.${project}/Sonarr.${project}.csproj" \
-        -c Release -f net6.0 -r linux-musl-x64 --self-contained true -o /publish \
-        -p:SolutionDir=/source/src/ -p:RuntimeIdentifiers=linux-musl-x64 \
-        -p:RuntimeFrameworkVersion=6.0.36 -p:AssemblyVersion=4.0.20.3014 \
-        -p:SentryUploadSymbols=false; \
-    done
+RUN dotnet build src/Sonarr.Api.V3/Sonarr.Api.V3.csproj -c Release -f net6.0 \
+      -o /build -p:SolutionDir=/source/src/ -p:RuntimeIdentifiers=linux-x64 \
+      -p:AssemblyVersion=4.0.20.3014 -p:SentryUploadSymbols=false
 
-# Keep LinuxServer's container entry point, PUID/PGID handling, and OS dependencies.
+# Match the release above and keep its assembled runtime and Posix dependencies.
 FROM linuxserver/sonarr@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c
-RUN rm -rf /app/sonarr/bin \
+RUN rm -rf /app/sonarr/bin/UI \
     && printf '%s\n' 'UpdateMethod=docker' 'Branch=main' \
        'PackageVersion=4.0.20.3014-tag-root-folder' \
        'PackageAuthor=[quivalen/Sonarr](https://github.com/quivalen/Sonarr)' \
        > /app/sonarr/package_info
-COPY --from=backend /publish/ /app/sonarr/bin/
+COPY --from=backend /build/Sonarr.Core.dll /build/Sonarr.Core.pdb \
+                    /build/Sonarr.Api.V3.dll /build/Sonarr.Api.V3.pdb /app/sonarr/bin/
+COPY --from=backend /source/src/NzbDrone.Core/Localization/Core/en.json \
+                    /app/sonarr/bin/Localization/Core/en.json
 COPY --from=frontend /source/_output/UI/ /app/sonarr/bin/UI/
-COPY LICENSE.md /app/sonarr/bin/

@@ -6,8 +6,9 @@ API clients still provide their own root or path; Sonarr rejects a conflicting
 choice. The rule does not move existing files or change download client routing.
 To assign a rule, first resolve any already-tagged shows outside the chosen folder.
 
-The image builds on Linux/amd64 from Sonarr `4.0.20.3014` and keeps the LinuxServer
-container entry point and its `/config`, `PUID`, and `PGID` behavior.
+The Linux/amd64 image builds the fork's Core assembly, API assembly, and frontend
+from Sonarr `4.0.20.3014`. It uses the matching LinuxServer runtime image and
+keeps its `/config`, `PUID`, and `PGID` behavior.
 
 ```sh
 docker build --platform linux/amd64 -f docker/tag-root-folder/Dockerfile \
