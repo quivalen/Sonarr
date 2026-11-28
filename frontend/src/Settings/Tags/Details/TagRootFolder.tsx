@@ -9,6 +9,7 @@ import Button from 'Components/Link/Button';
 import { inputTypes } from 'Helpers/Props';
 import { fetchRootFolders } from 'Store/Actions/rootFolderActions';
 import { fetchTags } from 'Store/Actions/tagActions';
+import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
@@ -63,7 +64,7 @@ function TagRootFolder({ tagId }: { tagId: number }) {
     <FormGroup>
       <FormLabel>{translate('RequiredRootFolder')}</FormLabel>
 
-      <FormInputGroup
+      <FormInputGroup<InputChanged<number>>
         type={inputTypes.SELECT}
         name="requiredRootFolderId"
         value={value}
